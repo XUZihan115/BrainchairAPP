@@ -7,38 +7,37 @@
 ## 仓库结构
 
 ```
-app/              Android 上位机（B 端）：收脑电帧、FBCCA 解码、下发控制指令
-Assets/           Unity 虚拟轮椅工程：场景、轮椅模型、UDP 接收与运动控制
-host-app/         网页版 3D 虚拟轮椅（Three.js），作为演示备份方案
-Tools/            离线校验脚本（FFT / PSD / CCA）
-docs/             需求、提案、技术设计文档
+app/                 A 端：脑电信号发送 App（com.fifteen.eegsender）
+                     生成五指令 SSVEP 信号、波形与频谱可视化、按 9000 端口发帧
+apps/b-app/          B 端：上位机接收器（com.yourteam.brainchair.receiver）
+                     收帧、FBCCA 解码、判决、按 9001 端口下发控制指令、急停与看门狗
+Assets/              C 端：Unity 虚拟轮椅工程（场景、轮椅模型、UDP 接收与运动控制）
+host-app/            网页版 3D 虚拟轮椅（Three.js），演示备份方案
+Tools/               离线校验脚本（FFT / PSD / CCA）
+docs/                需求、提案、技术设计文档
 ```
 
-三套东西各自独立可跑，互不依赖，对应 PPT 里的「三端一条链」。
+## 数据流
 
-## 各端代码在哪
-
-| 端 | 目录 / 分支 | 负责账号 |
-|---|---|---|
-| A 端（脑电信号发送、波形频谱） | 分支 `feature/a-app-eeg-waveform` | `XUZihan115` |
-| B 端（上位机解码与指令） | `app/` | `XUZihan115`、`Monte-Cristo-1016` |
-| B 端整包交付（v0.4.4） | 分支 `feature/b-app-stage3`、`codex/b-app-0.4.4` | `闇桜` |
-| C 端（Unity 虚拟轮椅） | `Assets/` | `ltriaA` |
-| 网页 3D 与建模 | `host-app/`、分支 `LiaoHanwei` | `DawidLiao` |
+```
+app/ (A 端)  --9000 脑电帧-->  apps/b-app/ (B 端)  --9001 指令-->  Assets/ (C 端) 或 host-app/
+                  ▲                                                    │
+                  └──────────────── 状态回显 ──────────────────────────┘
+```
 
 ## 五人分工
 
-| 端位 | 账号 | 负责 |
-|---|---|---|
-| UI 设计 | `Monte-Cristo-1016` | 三页界面、视觉与交互、状态反馈 |
-| 场景建模 | `DawidLiao` | 轮椅模型、场景资产、网页 3D |
-| A 端 | `XUZihan115` | SSVEP 刺激、波形频谱、UDP 发帧 |
-| B 端 | `闇桜` | 收帧判定、双模式、急停、看门狗 |
-| C 端 | `ltriaA` | Unity 虚拟轮椅、指令租期、接管 |
+| 端位 | 账号 | 负责 | 代码位置 |
+|---|---|---|---|
+| UI 设计 | `Monte-Cristo-1016` | 三页界面、视觉与交互、状态反馈 | `app/src/main/res/`、`MainActivity.kt` |
+| 场景建模 | `DawidLiao` | 轮椅模型、场景资产、网页 3D | `host-app/` |
+| A 端 | `XUZihan115` | SSVEP 刺激、波形频谱、UDP 发帧 | `app/` |
+| B 端 | `闇桜` | 收帧判定、双模式、急停、看门狗 | `apps/b-app/` |
+| C 端 | `ltriaA` | Unity 虚拟轮椅、指令租期、接管 | `Assets/` |
 
 ## 关于提交历史
 
-`main` 上呈现的是最终整合版本：`app/`、`Assets/`、`host-app/` 三个工程分别从各自分支合并进来；同名目录（多条分支的 `app/`）以最终版本为准，其余实现保留在原分支，可随时切换查阅。
+`main` 上呈现的是最终整合版本：四个工程目录分别从各自的功能分支合并进来，取各分支的最终版本。其余实现与打包产物保留在原分支，可随时切换查阅。
 
 各功能分支于 2026-12-13 全部归档至 `main` 历史，提交记录可按作者完整追溯。
 
